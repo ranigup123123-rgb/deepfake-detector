@@ -15,7 +15,7 @@ MODEL_PATH = Path(__file__).resolve().parent.parent / "models" / "blaze_face_sho
 
 
 def ensure_model(path=MODEL_PATH):
-    """Face detector model nahi mila to download kar leta hai."""
+    """ Downloads the face detector model if it is not found locally."""
     path.parent.mkdir(parents=True, exist_ok=True)
     if not path.exists() or path.stat().st_size == 0:
         print(f"Downloading face detector model -> {path}")
@@ -35,8 +35,7 @@ class FaceCropper:
         self.margin = margin
 
     def detect(self, rgb):
-        """RGB uint8 image se saare faces nikalta hai (sabse bada face pehle).
-
+        """ Extracts all faces from an RGB uint8 image, sorted by size (largest face first).
         Returns list of dicts: {"box": (x1, y1, x2, y2), "score": float, "crop": PIL.Image}
         """
         rgb = np.ascontiguousarray(rgb, dtype=np.uint8)

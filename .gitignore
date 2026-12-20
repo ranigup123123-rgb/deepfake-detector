@@ -10,3 +10,5 @@ data/*
 !data/samples/.gitkeep
 .env
 .DS_Store
+data/samples/*
+!data/samples/.gitkeep

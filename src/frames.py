@@ -5,7 +5,7 @@ import numpy as np
 
 
 def extract_frames(video_path, num_frames=16):
-    """Extracts evenly-spaced frames from a video.
+    """Extract evenly spaced frames from a video.
 
     Returns:
         frames: list of (frame_index, RGB numpy array)
@@ -14,7 +14,7 @@ def extract_frames(video_path, num_frames=16):
     video_path = str(Path(video_path))
     cap = cv2.VideoCapture(video_path)
     if not cap.isOpened():
-        raise ValueError(f" The video couldn't be opened: {video_path}")
+        raise ValueError(f"Could not open video: {video_path}")
 
     total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
     fps = float(cap.get(cv2.CAP_PROP_FPS) or 0.0)
@@ -29,7 +29,7 @@ def extract_frames(video_path, num_frames=16):
                 continue
             frames.append((i, cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)))
     else:
-        # Some videos don't provide the frame count, so read them sequentially instead.
+        # Some containers do not report a frame count, so read sequentially
         all_frames = []
         while True:
             ok, bgr = cap.read()
@@ -42,4 +42,4 @@ def extract_frames(video_path, num_frames=16):
             frames = [(int(i), all_frames[i]) for i in sorted(set(idxs.tolist()))]
 
     cap.release()
-    return frames, {"total_frames": total, "fps": fps}
+    return frames, {"total_frames": total, "fps": fps} 

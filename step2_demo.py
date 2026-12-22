@@ -13,13 +13,16 @@ VIDEO_EXT = {".mp4", ".avi", ".mov", ".mkv", ".webm"}
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("path", help="image ya video ka path")
+    ap.add_argument("path", help="path to an image or a video")
     ap.add_argument("--frames", type=int, default=16)
+    ap.add_argument("--min-conf", type=float, default=0.5)
     args = ap.parse_args()
 
     path = Path(args.path)
     out = Path("outputs") / "step2"
     out.mkdir(parents=True, exist_ok=True)
+    for old in out.glob("*.jpg"):  # clear results of previous runs
+        old.unlink()
 
     if path.suffix.lower() in VIDEO_EXT:
         items, info = extract_frames(path, args.frames)
@@ -28,12 +31,13 @@ def main():
         img = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
         items = [(0, np.array(img))]
 
-    cropper = FaceCropper()
+    cropper = FaceCropper(min_confidence=args.min_conf)
     found = 0
     for idx, rgb in items:
         faces = cropper.detect(rgb)
         if not faces:
             print(f"frame {idx}: no face")
+            Image.fromarray(rgb).save(out / f"noface_{idx:06d}.jpg")
             continue
         best = faces[0]
         found += 1
@@ -46,8 +50,8 @@ def main():
         print(f"frame {idx}: {len(faces)} face(s), best score {best['score']:.2f}")
 
     cropper.close()
-    print(f"\nFaces mile {found}/{len(items)} frames mein. Output: {out}")
+    print(f"\nFaces found in {found}/{len(items)} frames. Output: {out}")
 
 
 if __name__ == "__main__":
-    main()
+    main() 

@@ -15,7 +15,7 @@ MODEL_PATH = Path(__file__).resolve().parent.parent / "models" / "blaze_face_sho
 
 
 def ensure_model(path=MODEL_PATH):
-    """ Downloads the face detector model if it is not found locally."""
+    """Download the face detector model if it is not available locally."""
     path.parent.mkdir(parents=True, exist_ok=True)
     if not path.exists() or path.stat().st_size == 0:
         print(f"Downloading face detector model -> {path}")
@@ -35,8 +35,9 @@ class FaceCropper:
         self.margin = margin
 
     def detect(self, rgb):
-        """ Extracts all faces from an RGB uint8 image, sorted by size (largest face first).
-        Returns list of dicts: {"box": (x1, y1, x2, y2), "score": float, "crop": PIL.Image}
+        """Detect all faces in an RGB uint8 image (largest face first).
+
+        Returns a list of dicts: {"box": (x1, y1, x2, y2), "score": float, "crop": PIL.Image}
         """
         rgb = np.ascontiguousarray(rgb, dtype=np.uint8)
         mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
@@ -67,4 +68,4 @@ class FaceCropper:
         return faces
 
     def close(self):
-        self.detector.close()
+        self.detector.close() 

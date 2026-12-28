@@ -45,7 +45,11 @@ def main():
     ap.add_argument("--threshold", type=float, default=0.5)
     ap.add_argument("--face-conf", type=float, default=0.5)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--no-crop", action="store_true",
+                    help="skip face detection and feed the whole image to the models")
+    ap.add_argument("--tag", default="", help="suffix for output files, e.g. modern or classic")
     args = ap.parse_args()
+    suffix = f"_{args.tag}" if args.tag else ""
 
     items = load_items(args.root, args.limit, args.seed)
 
@@ -60,19 +64,20 @@ def main():
         except Exception as exc:
             print(f"[skip] unreadable {path.name}: {exc}")
             continue
-        faces = cropper.detect(np.array(img))
+        faces = [] if args.no_crop else cropper.detect(np.array(img))
         if faces:
             crops.append(faces[0]["crop"])
         else:
             crops.append(img)
-            fallback += 1
+            if not args.no_crop:
+                fallback += 1
         names.append(str(path))
         labels.append(label)
     cropper.close()
 
     y = np.array(labels)
     print(f"\nImages: {len(y)} (real={int((y == 0).sum())}, fake={int((y == 1).sum())}), "
-          f"no-face fallback used for {fallback}")
+          f"{'whole image used (no-crop)' if args.no_crop else f'no-face fallback used for {fallback}'}")
 
     per_image = pd.DataFrame({"path": names, "label": y})
     rows, cms = [], {}
@@ -117,8 +122,8 @@ def main():
 
     out = Path("outputs")
     out.mkdir(exist_ok=True)
-    metrics.to_csv(out / "eval_metrics.csv", index=False)
-    per_image.to_csv(out / "eval_per_image.csv", index=False)
+    metrics.to_csv(out / f"eval_metrics{suffix}.csv", index=False)
+    per_image.to_csv(out / f"eval_per_image{suffix}.csv", index=False)
 
     # One confusion matrix per model in a single figure
     n = len(cms)
@@ -137,8 +142,8 @@ def main():
             ax.text(j, i, str(v), ha="center", va="center",
                     color="white" if v > cm.max() / 2 else "black", fontsize=12)
     fig.tight_layout()
-    fig.savefig(out / "eval_confusion.png", dpi=150)
-    print(f"\nSaved: {out / 'eval_metrics.csv'}, {out / 'eval_per_image.csv'}, {out / 'eval_confusion.png'}")
+    fig.savefig(out / f"eval_confusion{suffix}.png", dpi=150)
+    print(f"\nSaved: eval_metrics{suffix}.csv, eval_per_image{suffix}.csv, eval_confusion{suffix}.png in {out}")
 
 
 if __name__ == "__main__":

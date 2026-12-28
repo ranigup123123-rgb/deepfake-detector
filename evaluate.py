@@ -45,6 +45,8 @@ def main():
     ap.add_argument("--threshold", type=float, default=0.5)
     ap.add_argument("--face-conf", type=float, default=0.5)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--margin", type=float, default=0.25,
+                    help="extra context added around the face box, as a fraction of its size")
     ap.add_argument("--no-crop", action="store_true",
                     help="skip face detection and feed the whole image to the models")
     ap.add_argument("--tag", default="", help="suffix for output files, e.g. modern or classic")
@@ -56,7 +58,7 @@ def main():
     # Crop faces once and reuse them for every model.
     # If no face is found we fall back to the whole image (datasets such as
     # FFHQ are already tightly cropped) and report how often that happened.
-    cropper = FaceCropper(min_confidence=args.face_conf)
+    cropper = FaceCropper(min_confidence=args.face_conf, margin=args.margin)
     names, labels, crops, fallback = [], [], [], 0
     for path, label in items:
         try:

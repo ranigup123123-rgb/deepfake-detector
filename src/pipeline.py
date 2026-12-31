@@ -69,3 +69,14 @@ def draw_results(pil_img, faces, threshold=0.5):
         draw.rectangle(tb, fill=color)
         draw.text((x1 + line_w, y1 + line_w), text, fill=(255, 255, 255), font=font)
     return img
+def analyze_whole(pil_img, cropper, clf, min_face_conf=0.7, require_face=True):
+    """Score the whole image with one P(fake).
+
+    Face detection is only used to confirm that a face exists.
+    Returns (p_fake or None, detected_faces). p_fake is None when
+    require_face is True and no face was found.
+    """
+    faces = [f for f in cropper.detect(np.array(pil_img)) if f["score"] >= min_face_conf]
+    if require_face and not faces:
+        return None, faces
+    return float(clf.predict_fake_prob([pil_img])[0]), faces
